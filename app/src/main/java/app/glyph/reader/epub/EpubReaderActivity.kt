@@ -80,6 +80,8 @@ class EpubReaderActivity : AppCompatActivity() {
                 fontFamily = FontFamily.SERIF, textAlign = TextAlign.JUSTIFY, hyphens = true, language = pub.metadata.language,
                 pageMargins = 0.5, lineHeight = 1.5, paragraphSpacing = 0.0, paragraphIndent = 0.4, publisherStyles = false)
             val initial = book.position?.let { runCatching { Locator.fromJSON(JSONObject(it)) }.getOrNull() }
+                // shortcut: a saved locator whose chapter no longer exists (replaced book) opens at the start of the book, not the nearest chapter
+                ?.takeIf { key(it.href) in readingOrder }
             supportFragmentManager.fragmentFactory = EpubNavigatorFactory(pub).createFragmentFactory(
                 initialLocator = initial, initialPreferences = prefs,
                 configuration = EpubNavigatorFragment.Configuration(shouldApplyInsetsPadding = false),

@@ -34,10 +34,20 @@ suspend fun importBook(ctx: Context, displayName: String, open: () -> InputStrea
     val md = MessageDigest.getInstance("MD5")
     (open() ?: return@withContext null).use { i -> tmp.outputStream().use { o -> val buf = ByteArray(1 shl 16); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n); o.write(buf, 0, n) } } }
     val md5 = md.digest().joinToString("") { "%02x".format(it) }
-    dao.byMd5(md5)?.let { tmp.delete(); return@withContext it }
+    // a tile created by Drive sync (no file yet) is filled in rather than duplicated
+    val tile = dao.byMd5(md5)?.also { if (it.localPath.isNotEmpty()) { tmp.delete(); return@withContext it } }
     val file = File(dir, "$md5.$ext")
     if (!tmp.renameTo(file)) { tmp.delete(); return@withContext null }
 
+    val named = describeFile(ctx, file, md5, displayName)
+    if (tile != null) { dao.downloaded(tile.id, md5, file.path, named.title, named.author); return@withContext dao.byId(tile.id) }
+    val book = Book(title = named.title, author = named.author, format = ext, localPath = file.path, md5 = md5)
+    book.copy(id = dao.insert(book))
+}
+
+/** Steps for every new book file, imported or downloaded: EPUB metadata title/author, cover, PDF scan start. Returns the title to show. */
+suspend fun describeFile(ctx: Context, file: File, md5: String, displayName: String): Named {
+    val ext = file.extension
     var named = nameFromFile(displayName)
     var cover: Bitmap? = null
     if (ext == "epub") {
@@ -57,8 +67,7 @@ suspend fun importBook(ctx: Context, displayName: String, open: () -> InputStrea
         val small = if (s < 1f) Bitmap.createScaledBitmap(c, COVER_W, (c.height * s).toInt().coerceAtLeast(1), true) else c
         coverFile(ctx, md5).apply { parentFile!!.mkdirs() }.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 85, it) }
     }
-    val book = Book(title = named.title, author = named.author, format = ext, localPath = file.path, md5 = md5)
-    book.copy(id = dao.insert(book))
+    return named
 }
 
 private fun pdfCover(f: File): Bitmap = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->

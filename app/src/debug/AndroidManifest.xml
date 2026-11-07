@@ -2,5 +2,7 @@
     <application>
         <!-- debug builds only: adb am broadcast to .DebugImport with extras path and posfile -->
         <receiver android:name=".DebugImport" android:exported="true"/>
+        <!-- adb am broadcast to .DebugDownload with extras id (Drive file id) and cut (bytes before the simulated interruption) -->
+        <receiver android:name=".DebugDownload" android:exported="true"/>
     </application>
 </manifest>

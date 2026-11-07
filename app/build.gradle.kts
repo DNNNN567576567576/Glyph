@@ -34,6 +34,7 @@ dependencies {
     implementation("org.readium.kotlin-toolkit:readium-streamer:$readium")
     implementation("org.readium.kotlin-toolkit:readium-navigator:$readium")
     implementation("me.saket.telephoto:zoomable:0.19.0")
+    implementation("com.google.android.gms:play-services-auth:22.0.0") // Drive consent (Identity AuthorizationClient)
     val room = "2.8.5"
     implementation("androidx.room:room-runtime:$room")
     implementation("androidx.room:room-ktx:$room")
