@@ -1,0 +1,13 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+testdata/
+spike/
+phase1/
+*.jks
+*.keystore
+.idea/
+*.iml

@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- debug builds only: adb am broadcast to .DebugImport with extras path and posfile -->
+        <receiver android:name=".DebugImport" android:exported="true"/>
+    </application>
+</manifest>

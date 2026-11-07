@@ -1,0 +1,8 @@
+<resources>
+    <color name="icon_bg">#1C0C34</color>
+    <style name="Theme.Glyph" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
