@@ -41,7 +41,10 @@ fun planSync(local: List<Book>, drive: List<DriveFile>): List<SyncAction> {
         val m = f.md5!!.lowercase()
         val b = byFile[f.id]
         if (b != null) {
-            if (b.md5 == m) { if (f.name != b.driveName) out += SyncAction.Rename(b.id, f.name) }
+            if (b.md5 == m) {
+                if (b.driveMd5 != m) out += SyncAction.Link(b.id, f) // reverted on Drive before the newer version came down: drop the pending replace
+                else if (f.name != b.driveName) out += SyncAction.Rename(b.id, f.name)
+            }
             else if (byMd5[m] == null) out += SyncAction.Replace(b.id, f)
         } else {
             val same = byMd5[m]

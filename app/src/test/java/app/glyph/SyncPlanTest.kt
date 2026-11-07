@@ -57,6 +57,11 @@ class SyncPlanTest {
         val plan = planSync(listOf(book(1, "aa", "f9", "Z.pdf")), listOf(file("f1", "A.pdf", "aa"), file("f9", "Z.pdf", "aa")))
         assertTrue(plan.isEmpty())
     }
+    @Test fun revertedOnDriveDropsPendingReplace() {
+        val f = file("f1", "A.pdf", "aa")
+        val b = Book(id = 1, title = "T", author = null, format = "pdf", localPath = "/x", md5 = "aa", driveFileId = "f1", driveName = "A.pdf", driveMd5 = "bb")
+        assertEquals(listOf(Link(1, f)), planSync(listOf(b), listOf(f)))
+    }
     @Test fun movedCopyRelinksAndIsNotGone() {
         val f = file("f2", "A.pdf", "aa")
         assertEquals(listOf(Link(1, f)), planSync(listOf(book(1, "aa", "f1", "A.pdf")), listOf(f)))
