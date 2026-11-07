@@ -68,7 +68,6 @@ private val Accent1 = Color(0xFF3A2C5E)
 private val Dim = Color(0xFF8F86A6)
 private val Lilac = Color(0xFFB8A2E3)
 private val Ink = Color(0xFFE6DFF2)
-private val Amber = Color(0xFFE8B15A)
 private val Pixel = FontFamily(Font(R.font.pixelify_sans))
 
 class LibraryActivity : ComponentActivity() {
@@ -154,7 +153,7 @@ class LibraryActivity : ComponentActivity() {
     @Composable private fun Tile(b: Book, last: Boolean, downloading: Float?) {
         val ready = b.localPath.isNotEmpty()
         Column(Modifier.then(if (ready) Modifier else Modifier.alpha(0.55f)).clickable { if (ready) open(b) else tapUndownloaded(b) }) {
-            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Surface).clipToBounds().then(if (last) Modifier.border(3.dp, Amber) else Modifier)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Surface).clipToBounds().then(if (last) Modifier.border(3.dp, Lilac) else Modifier)) {
                 val ctx = LocalContext.current
                 val cover by produceState<ImageBitmap?>(null, b.md5) {
                     value = withContext(Dispatchers.IO) { coverFile(ctx, b.md5).takeIf(File::exists)?.let { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }
